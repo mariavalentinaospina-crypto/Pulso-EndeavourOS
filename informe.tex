@@ -1,0 +1,103 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx,url}
+\newcommand{\dato}[1]{\textit{[#1]}}
+\newcommand{\captura}[2]{\begin{figure}[htbp]\centering
+\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox[c][35mm][c]{.92\linewidth}{\centering Captura pendiente\\\texttt{#1}}}}
+\caption{#2}\end{figure}}
+\begin{document}
+\renewcommand{\abstractname}{Abstract}
+\title{Contención de recursos entre servicios web y entrenamiento neuronal en EndeavourOS}
+\author{\IEEEauthorblockN{\dato{Integrantes del equipo}}
+\IEEEauthorblockA{Ingeniería de Sistemas, Universidad del Valle, Sede Tuluá\\Sistemas Operativos, 2026-2}}
+\maketitle
+\begin{abstract}
+Este trabajo propone un experimento para estudiar cómo cambia la capacidad de respuesta de un servidor cuando una aplicación web, una base de datos y un proceso de aprendizaje automático comparten recursos de cómputo. El entorno utiliza EndeavourOS y cuatro contenedores Docker que ejecutan Next.js, PostgreSQL, pgAdmin y JupyterLab. Una aplicación de estaciones ambientales permite separar el procesamiento de solicitudes, la agregación de lecturas, la escritura por lotes y la competencia por una fila. Una red convolucional procesa imágenes sintéticas mediante PyTorch en CPU. El protocolo compara intervalos de reposo, cargas aisladas, ejecución conjunta, intervención y recuperación. Se recogen muestras de memoria disponible, utilización del procesador, actividad de disco, sesiones SQL y latencia de una sonda común. La intervención reduce la cuota de CPU del contenedor de entrenamiento y mantiene constantes las solicitudes configuradas. La comparación incluye el tiempo por lote para cuantificar el coste de la medida sobre la tarea de aprendizaje. \dato{Sustituir esta oración por los cambios observados en latencia, errores y tiempo por lote, y la conclusión que sustentan.}
+\end{abstract}
+\section{Introducción}
+Un servidor que procesa consultas interactivas y entrena modelos debe atender dos objetivos distintos. La aplicación requiere tiempos de respuesta predecibles y el entrenamiento busca procesar más lotes por unidad de tiempo. Si ambos procesos comparten núcleos, el tiempo de espera de una solicitud puede aumentar aun cuando su código y los datos consultados se mantienen constantes.
+
+La pregunta experimental es si una cuota menor para Jupyter reduce el percentil 95 de la latencia web. El objetivo secundario consiste en distinguir causas de demora que exigen decisiones diferentes. Se examinan la competencia por CPU, la espera por almacenamiento y la espera por una transacción. Primero se relacionan estas causas con sus indicadores. Luego se presenta el procedimiento de medición y se comparan los intervalos anteriores y posteriores a la intervención.
+\section{Marco teórico}
+\subsection{Planificación y aislamiento}
+Los procesos de los contenedores comparten el kernel del sistema Linux. Docker permite limitar el tiempo de CPU que puede utilizar un grupo de procesos \cite{docker}. Una cuota equivalente a una CPU puede repartirse entre varios hilos. La cuota tampoco garantiza que un núcleo físico permanezca reservado. En una máquina virtual existe además competencia por el procesador con otras actividades del anfitrión.
+
+El campo \texttt{r} de vmstat cuenta tareas ejecutables, incluidas las que usan CPU. Conviene compararlo con la cantidad de procesadores lógicos y el tiempo inactivo durante varios intervalos \cite{vm}. La carga media de Linux también incluye tareas en espera ininterrumpible. Por ello, una carga alta requiere identificar qué procesos esperan y por qué.
+\subsection{Memoria del entrenamiento}
+El almacenamiento de una imagen RGB en precisión simple requiere $3s^2 \times 4$ bytes para un lado de $s$ píxeles. Las activaciones intermedias, los gradientes y el estado del optimizador incrementan el consumo. Adam mantiene estimaciones de momentos de los gradientes \cite{adam}. En el cuaderno entregado por el docente, la primera capa densa contiene $256\cdot32^2\cdot4096$ pesos. Su almacenamiento en precisión simple ocupa 4 GiB sin contar sesgos. La agrupación adaptativa fija las dimensiones de entrada a esa capa aunque cambie la resolución de origen.
+\subsection{Ejecución y espera en PostgreSQL}
+Una sesión activa puede estar esperando un bloqueo. Se examinan simultáneamente el estado y el tipo de espera de cada proceso, junto con los identificadores de las sesiones que lo bloquean \cite{pg}. En la escritura se contrasta el incremento del registro de transacciones con el tiempo de atención del dispositivo. El campo \texttt{await} de iostat incluye tiempo de cola y de servicio \cite{io}. La caché puede separar temporalmente el registro lógico de una modificación y su escritura física.
+\section{Metodología}
+\subsection{Plataforma y datos}
+Se propone una instalación aislada de EndeavourOS con Docker Compose. Los límites iniciales de CPU equivalen a una unidad para el servidor web, una y media para PostgreSQL y dos para Jupyter. El entrenamiento dispone de un límite de memoria de 3 GiB.
+\begin{table}[h]\centering\caption{Entorno experimental}
+\begin{tabular}{ll}\hline
+Característica & Valor observado\\\hline
+Kernel y virtualización & \dato{versión, tipo}\\
+CPU y memoria & \dato{vCPU, GiB}\\
+Disco y swap & \dato{dispositivo, GiB}\\
+Docker y Compose & \dato{versiones}\\
+PyTorch y Python & \dato{versiones}\\\hline
+\end{tabular}\end{table}
+
+Pulso modela 1200 estaciones y 120000 lecturas distribuidas entre doce zonas. La ruta HTTP ejecuta un cálculo de coste fijo en Node.js. La consulta analítica combina las tablas y obtiene el promedio y el percentil 90 por zona. El mecanismo de lotes escribe muestras en una tabla separada para conservar constante la cardinalidad de la consulta analítica. La cuarta operación actualiza una fila y prolonga la transacción durante 250 ms para observar la espera de una segunda sesión.
+\subsection{Carga de aprendizaje}
+La adaptación mantiene tres convoluciones, la pérdida de entropía cruzada y la retropropagación. La salida espacial pasa a $8\times8$ y el ancho de las capas ocultas a 512. La matriz inicial se reduce a 32 MiB. Se fija el tamaño de lote en uno, el lado de la imagen en 512 y la cantidad de hilos de PyTorch en dos. Las etiquetas aleatorias impiden interpretar la pérdida como evidencia de aprendizaje útil.
+\subsection{Diseño de la comparación}
+La línea base conserva la sonda y los monitores activos. Después se ejecuta cada mecanismo por separado y se registra el entrenamiento aislado. En el intervalo conjunto se mantienen HTTP y consulta durante el entrenamiento por un mínimo de cinco minutos. Se cambia la cuota de Jupyter a una CPU y se compara el minuto posterior con el último minuto previo, además de conservar el resumen del escenario completo. Se restaura la cuota, se detienen las tareas y se esperan dos minutos antes de registrar la recuperación.
+
+Una sonda local consulta la cantidad de sesiones activas de la aplicación aproximadamente cada dos segundos. Se excluye su propia sesión. Cada latencia comprende el viaje HTTP y la consulta de observación. Para $n$ muestras válidas ordenadas, el percentil 95 corresponde al elemento de posición $\lceil0.95n\rceil$, contando desde uno. Los fallos se contabilizan por separado. El uso de RAM se estima mediante la fracción de memoria que Linux no considera disponible.
+\section{Resultados}
+\dato{Completar con registros/resumen.csv. Indicar fecha, número de muestras y repeticiones. Los guiones indican datos pendientes.}
+\begin{table}[ht]\centering\caption{Medias del sistema y percentil de la sonda}\small
+\begin{tabular}{lrrrrr}\hline
+Fase & CPU \% & RAM \% & SQL & p95 ms & Fallos\\\hline
+Reposo & -- & -- & -- & -- & --\\
+HTTP & -- & -- & -- & -- & --\\
+Consulta & -- & -- & -- & -- & --\\
+Lote & -- & -- & -- & -- & --\\
+Bloqueo & -- & -- & -- & -- & --\\
+IA & -- & -- & -- & -- & --\\
+Conjunta & -- & -- & -- & -- & --\\
+Cuota reducida & -- & -- & -- & -- & --\\
+Recuperación & -- & -- & -- & -- & --\\\hline
+\end{tabular}\end{table}
+\captura{reposo.png}{Procesos en reposo. \dato{Hora, PID y consumo inicial en htop.}}
+\captura{conjunta.png}{Ejecución conjunta. \dato{Comparar CPU y RSS con el reposo.}}
+\captura{sql.png}{Actividad de PostgreSQL. \dato{Relacionar PID en espera con el proceso que conserva la fila.}}
+\captura{disco.png}{Escritura por lotes. \dato{Dispositivo, tasas de escritura y espera en milisegundos.}}
+\captura{cuota.png}{Cuota reducida. \dato{Hora del cambio y consumo por contenedor.}}
+\captura{recuperacion.png}{Recuperación. \dato{Procesos restantes y memoria disponible.}}
+\section{Análisis}
+\subsection{Atribución de la demora}
+\dato{Seleccionar un intervalo con marca de tiempo. Identificar el proceso, cuantificar el cambio respecto al reposo y explicar el mecanismo físico. Contrastar con una segunda herramienta.} Si aumenta la latencia durante la prueba de bloqueos, se debe comprobar si la espera coincide con el bloqueo de la fila. En el escenario de escritura, se debe comparar la diferencia de bytes WAL por segundo con la actividad del dispositivo y la espera observada. La presencia de escrituras por sí sola resulta insuficiente para atribuir el retraso al disco.
+\subsection{Efecto de la intervención}
+Para cada indicador $x$ con referencia positiva, se calcula
+\[
+\Delta_x=100(x_{\mathrm{despues}}-x_{\mathrm{antes}})/x_{\mathrm{antes}}.
+\]
+Un signo negativo en latencia indica una reducción. En tiempo por lote, un signo positivo indica que el entrenamiento tardó más. La interpretación conjunta permite decidir si la cuota resulta adecuada para un servicio que prioriza la respuesta interactiva.
+\begin{table}[h]\centering\caption{Ventanas comparables de 60 segundos}
+\begin{tabular}{lrrr}\hline
+Indicador & 2 CPU & 1 CPU & Cambio \%\\\hline
+p95 de sonda (ms) & -- & -- & --\\
+Mediana por lote (s) & -- & -- & --\\
+Errores de sonda & -- & -- & --\\\hline
+\end{tabular}\end{table}
+
+\dato{Explicar si el beneficio compensa el coste. Verificar que las dos cargas permanecieron activas. Si no hubo mejora, contrastar las esperas SQL y el uso de CPU antes de recomendar otra intervención.}
+\subsection{Limitaciones}
+El navegador espera cada respuesta antes de enviar la siguiente solicitud del mismo trabajador. Una demora mayor puede reducir la tasa de operaciones completadas. La sonda comparte el servidor y el conjunto de conexiones con la aplicación. El calentamiento de las cachés, la frecuencia de muestreo y la actividad del anfitrión de la VM también condicionan la comparación. Para evaluar la estabilidad del resultado conviene repetir el ensayo invirtiendo el orden de las cuotas.
+\section{Conclusiones}
+\dato{Responder a la pregunta experimental con el p95 y los errores observados. Nombrar el proceso responsable y la evidencia que permitió descartar otra causa.}
+\dato{Cuantificar el coste en segundos por lote y justificar si se conservaría la cuota. Indicar qué recursos volvieron a su nivel inicial y proponer una prueba posterior.}
+\begin{thebibliography}{9}
+\bibitem{docker} Docker, Resource constraints, Docker Docs. [En línea]. \url{https://docs.docker.com/engine/containers/resource_constraints/}
+\bibitem{vm} procps-ng, vmstat(8), Linux manual pages. [En línea]. \url{https://man7.org/linux/man-pages/man8/vmstat.8.html}
+\bibitem{adam} PyTorch, Adam, torch.optim. [En línea]. \url{https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html}
+\bibitem{pg} PostgreSQL Global Development Group, The Cumulative Statistics System, PostgreSQL 16. [En línea]. \url{https://www.postgresql.org/docs/16/monitoring-stats.html}
+\bibitem{io} S. Godard, iostat(1), Linux manual pages. [En línea]. \url{https://man7.org/linux/man-pages/man1/iostat.1.html}
+\end{thebibliography}
+\end{document}

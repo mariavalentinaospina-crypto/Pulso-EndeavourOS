@@ -1,0 +1,50 @@
+name: pulso
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: pulso
+      POSTGRES_PASSWORD: ${DB_PASS:?Ejecuta preparar.sh}
+      APP_PASS: ${APP_PASS:?}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/01.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d pulso"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+    mem_limit: 1g
+    cpus: 1.5
+  web:
+    build: ./web
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGHOST: db
+      PGUSER: panel
+      PGPASSWORD: ${APP_PASS:?}
+      PGDATABASE: pulso
+    cpus: 1
+    mem_limit: 768m
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@pulso.edu.co
+      PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASS:?}
+    ports: ["127.0.0.1:5050:80"]
+    volumes: ["admin:/var/lib/pgadmin"]
+  jupyter:
+    build: ./ia
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      HOME: /tmp
+      JUPYTER_TOKEN: ${TOKEN:?}
+    ports: ["127.0.0.1:8888:8888"]
+    volumes: ["./cuadernos:/lab"]
+    mem_limit: 3g
+    cpus: 2
+volumes:
+  datos:
+  admin:

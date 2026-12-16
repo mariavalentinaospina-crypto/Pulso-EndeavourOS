@@ -1,0 +1,10 @@
+.env
+original/
+cuadernos/tiempos.csv
+node_modules/
+.next/
+registros/
+.ipynb_checkpoints/
+*.aux
+*.log
+*.out
