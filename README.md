@@ -72,12 +72,4 @@ Ejecuta `python resumen.py` y consulta registros/resumen.csv. CPU se calcula por
 
 El notebook original está en original/ y queda fuera del montaje. Su IMG_SIZE es 5000. La primera matriz densa tiene 262144 × 4096 pesos float32. Reducir solo la imagen deja intactos esos 4 GiB. Pulso.ipynb conserva tres convoluciones, retropropagación y Adam, cambia pooling a 8 × 8, capas densas a 512, imagen a 512, lote a 1 y trabajadores a 0. El bucle se detiene al comprobar 480 s entre lotes. cuadernos/tiempos.csv añade por lote tiempo Unix, época, índice, segundos y RSS en bytes. Separa las corridas por hora. El perfil es una adaptación que debes declarar. No garantiza saturación ni reproduce el coste del original.
 
-## 4. Entrega
 
-- E1 y E3. Revisa los archivos antes de publicar. Limpia las salidas del cuaderno y comprueba los permisos de redistribución del material docente. Dentro de Pulso ejecuta `git init -b main`, `git add .`, `git status` y `git commit -m "Laboratorio Pulso en EndeavourOS"`. Con tu repositorio vacío creado, usa `git remote add origin URL_DEL_REPOSITORIO` y `git push -u origin main`. Sustituye la URL por la real.
-- E2. Revisa audio, participantes, duración y permisos del enlace antes de entregar.
-- E4. Abre informe.tex en un proyecto LaTeX con IEEEtran y compila con pdfLaTeX dos veces. Completa los campos, añade capturas y verifica al menos cuatro páginas finales.
-- E5. En cada carpeta de registros guarda htop.png, vmstat.png, iostat.png y docker.png y un archivo de texto con la explicación de cada imagen (por ejemplo htop.txt). Ejecuta `python evidencias.py`, abre registros/evidencias.html e imprime a PDF en horizontal. Adjunta todos los TXT y CSV. Revisa que no aparezcan credenciales.
-- Para cerrar usa `sudo docker compose down`. Los volúmenes persisten.
-
-Paquetes de referencia en [Arch Linux](https://archlinux.org/packages/extra/x86_64/docker-compose/) y documentación técnica en las referencias del informe.
