@@ -76,7 +76,7 @@ Si cae la memoria disponible, aparecen errores reiterados o la interfaz pierde r
 
 En [Ver resultados](http://localhost:3000/#resultados) encontrarás una gráfica comparativa, una tabla por captura y las opciones de descargar CSV e imprimir. Cada ejecución de `bash medir.sh reposo 60` o de otro escenario actualiza el resumen automáticamente al terminar. Los botones del panel muestran el balance de cada operación en vivo. Ejecuta el recopilador mientras la prueba esté activa para conservar las mediciones de la sonda. Para incorporar registros anteriores ejecuta `python resumen.py`. Los lotes de IA se agrupan según la hora de finalización dentro de cada captura. Los datos quedan en tu máquina.
 
-Si ya habías instalado el proyecto, ejecuta `git pull --ff-only`, `bash preparar.sh` y `sudo docker compose up -d --build web` desde la carpeta del repositorio. La opción **Editar equipo** guarda cambios solo en ese navegador. Deja el campo vacío y guarda para recuperar los nombres predeterminados.
+Si ya habías instalado el proyecto, ejecuta `git pull --ff-only`, `bash preparar.sh` y `sudo docker compose up -d --build web` desde la carpeta del repositorio.
 
 Ejecuta `python resumen.py` y consulta registros/resumen.csv. CPU se calcula por diferencias en /proc/stat, descontando idle e iowait. RAM es 100 × (1 − MemAvailable/MemTotal). Los porcentajes son del Linux de la VM. Docker informa por contenedor y puede superar 100 % de CPU. La sonda mide el GET local que consulta pg_stat_activity, separado de la latencia media de cada tarjeta. El p95 usa rango superior y excluye errores, que se cuentan aparte. La CPU y RAM corresponden al intervalo iniciado en la hora registrada.
 

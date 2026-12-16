@@ -15,7 +15,6 @@ function download(rows:string[][],headers=labels){
 }
 export default function Resultados({runs,storageError}:{runs:string[][],storageError:boolean}){
   const [rows,setRows]=useState<string[][]>([]),[team,setTeam]=useState<string[]>([])
-  const [editing,edit]=useState(false),[draft,setDraft]=useState('')
   const [metric,choose]=useState(2),[message,setMessage]=useState('Consultando registros…')
   useEffect(()=>{
     let closed=false
@@ -26,7 +25,7 @@ export default function Resultados({runs,storageError}:{runs:string[][],storageE
         if(closed)return
         if(!r.ok)throw new Error()
         setRows(data.rows)
-        setTeam(JSON.parse(localStorage.getItem('pulso-team')||'null')??data.team)
+        setTeam(data.team)
         setMessage('')
       }catch{if(!closed)setMessage('No se pudo actualizar el resumen. Se conservan los últimos datos disponibles.')}
     }
@@ -41,19 +40,7 @@ export default function Resultados({runs,storageError}:{runs:string[][],storageE
         {team.length?<ul>{team.map((name,i)=>{
           const parts=name.match(/^(.+) (\d{7})$/)
           return <li key={i}>{parts?parts[1]:name}{parts&&<span>{parts[2]}</span>}</li>
-        })}</ul>:<p>Agrega los nombres del equipo para la presentación.</p>}</div>
-      <button className="secondary" onClick={()=>{setDraft(team.join('\n'));edit(!editing)}}>{editing?'Cancelar':'Editar equipo'}</button>
-      {editing&&<form onSubmit={e=>{
-        e.preventDefault()
-        const list=Array.from(new Set(draft.split('\n').map(x=>x.trim()).filter(Boolean)))
-        if(list.length)localStorage.setItem('pulso-team',JSON.stringify(list))
-        else localStorage.removeItem('pulso-team')
-        setTeam(list);edit(false)
-      }}>
-        <label>Un nombre por línea. Se guardan en este navegador.
-          <textarea rows={4} maxLength={1000} value={draft} onChange={e=>setDraft(e.target.value)}/>
-        </label><button>Guardar nombres</button>
-      </form>}
+        })}</ul>:<p>{message || 'Integrantes no disponibles'}</p>}</div>
     </aside>
     <article id="resultados">
       <header><div><small>HISTORIAL DEL NAVEGADOR</small><h2>Pruebas del panel</h2></div>

@@ -11,8 +11,6 @@ li{font-weight:600;overflow-wrap:anywhere}
 li span,th span,.bar span{display:block;font-size:13px;font-weight:400;margin-top:4px;font-variant-numeric:tabular-nums}
 li span{color:#76e5c4;letter-spacing:1px}
 .secondary{background:#2a3b50;color:#e6efff;font-size:14px}
-form,textarea{width:100%}
-textarea{display:block;background:#101620;color:white;padding:12px;font:inherit;border:1px solid #506280;border-radius:8px;margin:10px 0}
 .live{font-size:19px;margin:22px 0 12px}
 #resultados{order:2}
 .empty{padding:24px;background:#111b28;border-radius:12px}
@@ -34,7 +32,7 @@ tbody tr:hover{background:#253442}
   @page{size:landscape;margin:12mm}
   body,article,thead{background:white;color:black}
   main{width:100%;margin:0}
-  main>section,.grid,.live,main>p,button,nav,form,select{display:none}
+  main>section,.grid,.live,main>p,button,nav,select{display:none}
   article{border:0;padding:0}
   small,span,p,label,li span{color:#283643}
   .bars,.scroll{overflow:visible;max-height:none}
