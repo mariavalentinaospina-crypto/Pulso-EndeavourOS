@@ -75,7 +75,7 @@ El notebook original está en original/ y queda fuera del montaje. Su IMG_SIZE e
 ## 4. Entrega
 
 - E1 y E3. Revisa los archivos antes de publicar. Limpia las salidas del cuaderno y comprueba los permisos de redistribución del material docente. Dentro de Pulso ejecuta `git init -b main`, `git add .`, `git status` y `git commit -m "Laboratorio Pulso en EndeavourOS"`. Con tu repositorio vacío creado, usa `git remote add origin URL_DEL_REPOSITORIO` y `git push -u origin main`. Sustituye la URL por la real.
-- E2. Sigue VIDEO.md. Revisa audio, participantes, duración y permisos del enlace antes de entregar.
+- E2. Revisa audio, participantes, duración y permisos del enlace antes de entregar.
 - E4. Abre informe.tex en un proyecto LaTeX con IEEEtran y compila con pdfLaTeX dos veces. Completa los campos, añade capturas y verifica al menos cuatro páginas finales.
 - E5. En cada carpeta de registros guarda htop.png, vmstat.png, iostat.png y docker.png y un archivo de texto con la explicación de cada imagen (por ejemplo htop.txt). Ejecuta `python evidencias.py`, abre registros/evidencias.html e imprime a PDF en horizontal. Adjunta todos los TXT y CSV. Revisa que no aparezcan credenciales.
 - Para cerrar usa `sudo docker compose down`. Los volúmenes persisten.

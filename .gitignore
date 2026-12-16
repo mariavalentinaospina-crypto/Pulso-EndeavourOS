@@ -1,4 +1,5 @@
 .env
+/VIDEO.md
 original/
 cuadernos/tiempos.csv
 node_modules/
