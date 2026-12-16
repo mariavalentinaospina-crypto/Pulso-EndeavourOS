@@ -1,5 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import Resultados from './Resultados'
+import './resultados.css'
 
 const scenarios=[
   ['HTTP','Cálculo local en Node.js'],
@@ -7,7 +9,7 @@ const scenarios=[
   ['Lote','Escrituras en PostgreSQL'],
   ['Bloqueo','Actualización de una fila compartida']
 ]
-function Test({mode,detail,stop}:{mode:string,detail:string,stop:number}){
+function Test({mode,detail,stop,save}:{mode:string,detail:string,stop:number,save:(row:string[])=>void}){
   const [threads,setThreads]=useState(2),[seconds,setSeconds]=useState(30),[batch,setBatch]=useState(25)
   const [running,setRunning]=useState(false),[status,setStatus]=useState('En reposo')
   const job=useRef<AbortController|null>(null)
@@ -16,7 +18,8 @@ function Test({mode,detail,stop}:{mode:string,detail:string,stop:number}){
     if(job.current)return
     const controller=new AbortController()
     job.current=controller
-    const signal=controller.signal, end=Date.now()+seconds*1000
+    const started=Date.now()
+    const signal=controller.signal, end=started+seconds*1000
     let ok=0,errors=0,total=0,last=''
     setRunning(true);setStatus('Iniciando…')
     const timer=setTimeout(()=>controller.abort(),seconds*1000)
@@ -35,6 +38,8 @@ function Test({mode,detail,stop}:{mode:string,detail:string,stop:number}){
     }
     await Promise.all(Array.from({length:threads},worker))
     clearTimeout(timer);job.current=null;setRunning(false)
+    save([mode,new Date(started).toISOString(),((Date.now()-started)/1000).toFixed(1),
+      String(threads),mode==='Lote'?String(batch):'',String(ok),String(errors),ok?(total/ok).toFixed(2):''])
   }
   return <article>
     <small>{running?'● EN CURSO':'○ INACTIVO'}</small><h2>{mode}</h2><p>{detail}</p>
@@ -48,6 +53,19 @@ function Test({mode,detail,stop}:{mode:string,detail:string,stop:number}){
 }
 export default function Page(){
   const [stop,setStop]=useState(0),[stats,setStats]=useState(['—','—','—','—'])
+  const [runs,setRuns]=useState<string[][]>([])
+  const [storageError,setStorageError]=useState(false)
+  useEffect(()=>{
+    try{setRuns(JSON.parse(localStorage.getItem('pulso-runs')||'[]'))}
+    catch{setStorageError(true)}
+  },[])
+  function save(row:string[]){
+    setRuns(previous=>[row,...previous])
+  }
+  useEffect(()=>{
+    if(runs.length)try{localStorage.setItem('pulso-runs',JSON.stringify(runs))}
+    catch{setStorageError(true)}
+  },[runs])
   useEffect(()=>{
     let prev:{total:number,idle:number}|undefined,closed=false
     async function sample(){
@@ -64,8 +82,10 @@ export default function Page(){
     sample();return ()=>{closed=true}
   },[])
   return <main><header><div><small>ENDEAVOUROS / SISTEMAS OPERATIVOS</small><h1>Pulso</h1></div>
-    <button onClick={()=>setStop(v=>v+1)}>Detener todo</button></header>
+    <nav><a href="#resultados">Ver resultados ↓</a><button onClick={()=>setStop(v=>v+1)}>Detener todo</button></nav></header>
+    <Resultados runs={runs} storageError={storageError}/>
+    <h2 className="live">Monitoreo en vivo</h2>
     <section>{['CPU · Linux','RAM · Linux','SQL activas','Sonda web + BD'].map((k,i)=><div key={k}>{k}<strong>{stats[i]}</strong></div>)}</section>
-    <div className="grid">{scenarios.map(([mode,detail])=><Test key={mode} {...{mode,detail,stop}}/>)}</div>
+    <div className="grid">{scenarios.map(([mode,detail])=><Test key={mode} {...{mode,detail,stop,save}}/>)}</div>
     <p>Estaciones ambientales · Datos sintéticos · Latencia media de las operaciones correctas</p></main>
 }

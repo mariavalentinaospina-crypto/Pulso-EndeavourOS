@@ -9,10 +9,10 @@ def ticks():
 t,i=ticks()
 with (out/'metricas.csv').open('w',newline='') as f:
     w=csv.writer(f)
-    w.writerow(['hora','cpu_pct','ram_pct','sql_activas','ms','error'])
+    w.writerow(['hora','cpu_pct','ram_pct','sql_activas','ms','error','fin'])
     while time.monotonic()<end:
         start=time.monotonic()
-        stamp=datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+        stamp=datetime.datetime.now().astimezone().isoformat()
         active=ms=err=''
         try:
             with urllib.request.urlopen('http://127.0.0.1:3000/api/lab',timeout=5) as r:
@@ -24,6 +24,7 @@ with (out/'metricas.csv').open('w',newline='') as f:
         total,idle=ticks()
         mem={k.rstrip(':'):int(v) for k,v,*_ in map(str.split,open('/proc/meminfo'))}
         cpu=round(100*(1-(idle-i)/(total-t)),2) if total>t else ''
-        w.writerow([stamp,cpu,round(100*(1-mem['MemAvailable']/mem['MemTotal']),2),active,ms,err])
+        w.writerow([stamp,cpu,round(100*(1-mem['MemAvailable']/mem['MemTotal']),2),active,ms,err,
+                    datetime.datetime.now().astimezone().isoformat()])
         f.flush()
         t,i=total,idle

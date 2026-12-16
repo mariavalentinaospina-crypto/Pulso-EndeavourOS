@@ -27,4 +27,5 @@ fin=$((SECONDS+$2))
 trap 'kill "$vm" "$io" "$sv" 2>/dev/null || true; exit 130' INT TERM
 python medir.py "$dir" "$2"
 wait "$vm" "$io" "$sv"
+python resumen.py
 echo "Captura finalizada en $dir"

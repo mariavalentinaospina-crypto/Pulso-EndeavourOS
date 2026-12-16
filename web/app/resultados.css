@@ -1,0 +1,44 @@
+html{scroll-padding-top:20px}
+hr{border:0;border-top:1px solid #40526a;margin:28px 0}
+main{display:flex;flex-direction:column;width:min(1200px,94%)}
+nav,aside,ul{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+a{color:#76e5c4;text-underline-offset:5px}
+header{flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h1{margin-bottom:0}
+aside{padding:20px 0;border-block:1px solid #354354;justify-content:space-between}
+ul{padding:0;list-style:none;margin:14px 0 0;gap:14px 36px}
+li{font-weight:600;overflow-wrap:anywhere}
+li span,th span,.bar span{display:block;font-size:13px;font-weight:400;margin-top:4px;font-variant-numeric:tabular-nums}
+li span{color:#76e5c4;letter-spacing:1px}
+.secondary{background:#2a3b50;color:#e6efff;font-size:14px}
+form,textarea{width:100%}
+textarea{display:block;background:#101620;color:white;padding:12px;font:inherit;border:1px solid #506280;border-radius:8px;margin:10px 0}
+.live{font-size:19px;margin:22px 0 12px}
+#resultados{order:2}
+.empty{padding:24px;background:#111b28;border-radius:12px}
+.empty p,#resultados>p:last-child{margin-bottom:0;line-height:1.65}
+code{color:#85ebce}
+.bars{margin:20px 0;max-height:380px;overflow:auto}
+.bar{display:grid;grid-template-columns:170px 1fr 76px;gap:10px;align-items:center;padding:9px 0;font-size:14px}
+.track{height:12px;background:#304054;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#539ee7,#76e5c4)}
+.bar b{text-align:right;padding-right:6px}
+.scroll{overflow:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:12px 9px;border-bottom:1px solid #3a4859}
+th:first-child{text-align:left}
+thead{background:#253442;color:#92f0d9}
+tbody tr:hover{background:#253442}
+@media(max-width:700px){.bar{grid-template-columns:132px 1fr 54px}.bar span{font-size:11px}article{padding:14px}h1{font-size:40px}ul{align-items:flex-start;flex-direction:column}nav{gap:10px}}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body,article,thead{background:white;color:black}
+  main{width:100%;margin:0}
+  main>section,.grid,.live,main>p,button,nav,form,select{display:none}
+  article{border:0;padding:0}
+  small,span,p,label,li span{color:#283643}
+  .bars,.scroll{overflow:visible;max-height:none}
+  .track{print-color-adjust:exact}
+  table{font-size:10px}th,td{padding:6px}
+  tr,.bar,aside{break-inside:avoid}
+}

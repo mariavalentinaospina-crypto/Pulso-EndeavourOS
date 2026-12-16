@@ -18,12 +18,14 @@ services:
     cpus: 1.5
   web:
     build: ./web
+    volumes: ["./registros:/app/registros:ro"]
     ports: ["127.0.0.1:3000:3000"]
     depends_on:
       db: {condition: service_healthy}
     environment:
       PGHOST: db
       PGUSER: panel
+      INTEGRANTES: ${INTEGRANTES:-}
       PGPASSWORD: ${APP_PASS:?}
       PGDATABASE: pulso
     cpus: 1
