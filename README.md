@@ -9,6 +9,17 @@ Universidad del Valle · Sede Tuluá · Sistemas Operativos
 
 Pulso simula una red de 1.200 estaciones ambientales. Next.js 14 (App Router, TypeScript y pg) consulta 120.000 lecturas sintéticas en PostgreSQL 16. JupyterLab entrena una CNN en CPU y pgAdmin permite observar la actividad SQL. Todo se ejecuta en una misma máquina Linux. Solo se publican puertos de loopback. Usa el navegador dentro de EndeavourOS.
 
+## Informe y evidencias del 16 de diciembre de 2026
+
+- [Informe IEEE de 5 páginas](entrega/Informe-Pulso.pdf)
+- [Anexo con 36 capturas de los nueve escenarios](entrega/Evidencias-Pulso.pdf)
+- [Resumen de mediciones](entrega/resumen.csv) y [pruebas del navegador](entrega/pruebas.csv)
+- [Descargar el ZIP con registros, capturas originales, cuadernos ejecutados y fuentes del informe](https://github.com/mariavalentinaospina-crypto/Pulso-EndeavourOS/raw/refs/heads/main/entrega/Entrega-Pulso.zip)
+
+Estas mediciones corresponden a Docker Desktop y WSL2 con Ubuntu y una versión reducida del modelo. La réplica en EndeavourOS sigue pendiente. Al reducir la cuota de Jupyter de dos CPU a una, el p95 de la sonda pasó de 39,04 a 101,62 ms en ventanas de 30 muestras. Al terminar se restauraron las dos CPU.
+
+Para consultar estos datos en el panel de una instalación nueva, ejecuta `mkdir -p registros && cp -n entrega/resumen.csv registros/resumen.csv` desde la raíz del proyecto. El comando conserva cualquier resumen local existente. El archivo de referencia permanece en `entrega/` cuando generas tus propias mediciones.
+
 ## 1. Instalación en EndeavourOS x86_64
 
 Usa una VM de laboratorio con 4 vCPU, preferiblemente 12–16 GiB de RAM y 25 GiB de disco libre. Comprueba que quedan al menos 8 GiB disponibles antes de la actividad de IA, como recomienda la guía. Extrae el ZIP en tu carpeta personal, dentro del sistema de archivos Linux. Abre una terminal en Pulso como usuario normal y usa Bash.

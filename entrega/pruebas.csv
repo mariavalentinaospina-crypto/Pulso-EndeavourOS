@@ -1,0 +1,12 @@
+prueba,inicio_utc,duracion_s,concurrencia,filas,correctas,errores,media_ms,uso
+HTTP,2026-12-16T22:20:39.749Z,53.1,2,,592,0,23.50,individual
+Consulta,2026-12-16T22:21:33.097Z,54.2,2,,209,53,306.84,incidente
+Lote,2026-12-16T22:22:27.432Z,60.0,2,25,614,47,24.83,incidente
+Consulta,2026-12-16T22:28:22.054Z,60.2,2,,252,0,318.00,captura incompleta
+Consulta,2026-12-16T22:29:33.801Z,45.0,2,,201,0,286.61,individual
+Lote,2026-12-16T22:30:18.945Z,44.6,2,25,494,0,23.72,individual
+Bloqueo,2026-12-16T22:31:03.729Z,47.6,2,,184,0,355.04,individual
+HTTP,2026-12-16T22:34:09.336Z,1447.6,2,,2210,0,36.44,interrupcion
+Consulta,2026-12-16T22:34:16.906Z,1440.2,2,,679,6,443.70,interrupcion
+HTTP,2026-12-17T02:34:00.306Z,480.2,2,,4768,0,36.29,conjunta
+Consulta,2026-12-17T02:34:00.607Z,480.1,2,,1520,0,466.62,conjunta
