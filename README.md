@@ -12,9 +12,12 @@ Pulso simula una red de 1.200 estaciones ambientales. Next.js 14 (App Router, Ty
 ## Informe y evidencias del 16 de diciembre de 2026
 
 - [Informe IEEE de 5 páginas](entrega/Informe-Pulso.pdf)
-- [Anexo con 36 capturas de los nueve escenarios](entrega/Evidencias-Pulso.pdf)
+- [Anexo de evidencias en formato IEEE](entrega/Evidencias-Pulso.pdf): 36 figuras numeradas (Fig. 1–36), correspondientes a las cuatro herramientas de monitoreo para cada uno de los nueve escenarios.
+- [Ver las 36 capturas originales](entrega/capturas/) (archivos PNG organizados por escenario).
 - [Resumen de mediciones](entrega/resumen.csv) y [pruebas del navegador](entrega/pruebas.csv)
 - [Descargar el ZIP con registros, capturas originales, cuadernos ejecutados y fuentes del informe](https://github.com/mariavalentinaospina-crypto/Pulso-EndeavourOS/raw/refs/heads/main/entrega/Entrega-Pulso.zip)
+
+Las capturas están organizadas por escenario en el anexo y en `entrega/capturas/`: htop, vmstat, iostat y Docker stats. La carpeta de trabajo `registros/` no se versiona; el directorio de entrega sí.
 
 Estas mediciones corresponden a Docker Desktop y WSL2 con Ubuntu y una versión reducida del modelo. La réplica en EndeavourOS sigue pendiente. Al reducir la cuota de Jupyter de dos CPU a una, el p95 de la sonda pasó de 39,04 a 101,62 ms en ventanas de 30 muestras. Al terminar se restauraron las dos CPU.
 

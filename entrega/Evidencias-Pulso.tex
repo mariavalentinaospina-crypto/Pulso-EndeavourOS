@@ -1,0 +1,198 @@
+\documentclass[conference,onecolumn]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\begin{document}
+\renewcommand{\abstractname}{Resumen}
+\title{Anexo de evidencias de monitoreo de Pulso}
+\author{\IEEEauthorblockN{Juan Alejandro Askar Patiño (2559797), Jhoan Sebastián López Gómez (2559762)\\Maria Valentina Ospina Espinosa (2559760)}
+\IEEEauthorblockA{Ingeniería de Sistemas, Universidad del Valle, Sede Tuluá\\Sistemas Operativos, 2026-2}}
+\maketitle
+\begin{abstract}
+Este anexo documenta las 36 capturas disponibles de nueve escenarios de monitoreo del servidor Pulso, realizadas el 16 de diciembre de 2026. Se incluyen cuatro evidencias por condición: htop, vmstat, iostat y Docker stats. Las mediciones se efectuaron con Docker Desktop y Ubuntu 26.04.1 bajo WSL2; la réplica en EndeavourOS permanece pendiente. Las figuras se presentan en orden cronológico y se relacionan con las métricas registradas en la sonda.
+\end{abstract}
+\begin{IEEEkeywords}Docker, PostgreSQL, WSL2, monitoreo, contención de recursos.\end{IEEEkeywords}
+\section{Alcance y lectura de las evidencias}
+Las imágenes son las capturas disponibles del experimento anterior: no representan una nueva ejecución. Las cuatro vistas son sucesivas, no simultáneas. En reposo y HTTP se capturó htop en vivo; desde Consulta se reprodujo el registro ANSI en una terminal aislada. La hora de los registros SQL está en UTC, mientras que las carpetas usan la hora local (UTC-5). La latencia p95 corresponde a la sonda HTTP de observación, no a todas las operaciones del panel.
+\begin{table}[H]\centering
+\caption{Índice de las 36 figuras y métricas de referencia}
+\begin{tabular}{lrrrrr}\hline
+Escenario & Figuras & $n$ & CPU (\%) & RAM (\%) & p95 (ms)\\\hline
+Reposo & 1--4 & 30 & 23.95 & 18.41 & 56.87 \\
+HTTP & 5--8 & 15 & 12.93 & 18.7 & 65.75 \\
+Consulta & 9--12 & 15 & 25.48 & 19.08 & 49.9 \\
+Escritura por lotes & 13--16 & 15 & 13.0 & 19.01 & 49.07 \\
+Bloqueo & 17--20 & 15 & 11.56 & 18.9 & 38.9 \\
+Entrenamiento aislado & 21--24 & 30 & 30.12 & 25.86 & 26.37 \\
+Carga simultánea & 25--28 & 150 & 45.11 & 25.44 & 91.51 \\
+Cuota reducida & 29--32 & 30 & 38.2 & 25.78 & 101.62 \\
+Recuperación & 33--36 & 30 & 11.33 & 18.09 & 78.69 \\
+\hline\end{tabular}\end{table}
+\section{Registro gráfico}
+Todas las imágenes se conservaron sin modificar. Para facilitar la inspección de las terminales, se presentan dos figuras de ancho completo por página y se identifican mediante número, condición y herramienta de monitoreo. Las cifras de referencia describen el intervalo completo, no necesariamente el instante de la captura.
+
+\clearpage
+\subsection*{1. Reposo}
+Vista de referencia con la sonda y los monitores en ejecución. Muestras: 30; CPU media: 23.95\%; RAM media: 18.41\%; p95: 56.87 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_171835_reposo/htop.png}
+\caption{Reposo -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_171835_reposo/vmstat.png}
+\caption{Reposo -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{1. Reposo (continuación)}
+Vista de referencia con la sonda y los monitores en ejecución. Muestras: 30; CPU media: 23.95\%; RAM media: 18.41\%; p95: 56.87 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_171835_reposo/iostat.png}
+\caption{Reposo -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_171835_reposo/docker.png}
+\caption{Reposo -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{2. HTTP}
+Solicitudes HTTP con cálculo síncrono en el servidor web. Muestras: 15; CPU media: 12.93\%; RAM media: 18.7\%; p95: 65.75 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172048_http/htop.png}
+\caption{HTTP -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172048_http/vmstat.png}
+\caption{HTTP -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{2. HTTP (continuación)}
+Solicitudes HTTP con cálculo síncrono en el servidor web. Muestras: 15; CPU media: 12.93\%; RAM media: 18.7\%; p95: 65.75 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172048_http/iostat.png}
+\caption{HTTP -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172048_http/docker.png}
+\caption{HTTP -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{3. Consulta}
+Agregación por zona de las lecturas de PostgreSQL. Muestras: 15; CPU media: 25.48\%; RAM media: 19.08\%; p95: 49.9 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172941_consulta/htop.png}
+\caption{Consulta -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172941_consulta/vmstat.png}
+\caption{Consulta -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{3. Consulta (continuación)}
+Agregación por zona de las lecturas de PostgreSQL. Muestras: 15; CPU media: 25.48\%; RAM media: 19.08\%; p95: 49.9 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172941_consulta/iostat.png}
+\caption{Consulta -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_172941_consulta/docker.png}
+\caption{Consulta -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{4. Escritura por lotes}
+Inserción de muestras en lotes de 25 filas. Muestras: 15; CPU media: 13.0\%; RAM media: 19.01\%; p95: 49.07 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173026_lote/htop.png}
+\caption{Escritura por lotes -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173026_lote/vmstat.png}
+\caption{Escritura por lotes -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{4. Escritura por lotes (continuación)}
+Inserción de muestras en lotes de 25 filas. Muestras: 15; CPU media: 13.0\%; RAM media: 19.01\%; p95: 49.07 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173026_lote/iostat.png}
+\caption{Escritura por lotes -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173026_lote/docker.png}
+\caption{Escritura por lotes -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{5. Bloqueo}
+Competencia por una fila retenida durante una transacción. Muestras: 15; CPU media: 11.56\%; RAM media: 18.9\%; p95: 38.9 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173111_bloqueo/htop.png}
+\caption{Bloqueo -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173111_bloqueo/vmstat.png}
+\caption{Bloqueo -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{5. Bloqueo (continuación)}
+Competencia por una fila retenida durante una transacción. Muestras: 15; CPU media: 11.56\%; RAM media: 18.9\%; p95: 38.9 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173111_bloqueo/iostat.png}
+\caption{Bloqueo -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173111_bloqueo/docker.png}
+\caption{Bloqueo -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{6. Entrenamiento aislado}
+Entrenamiento de la CNN de tamaño reducido en CPU. Muestras: 30; CPU media: 30.12\%; RAM media: 25.86\%; p95: 26.37 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173231_ia/htop.png}
+\caption{Entrenamiento aislado -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173231_ia/vmstat.png}
+\caption{Entrenamiento aislado -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{6. Entrenamiento aislado (continuación)}
+Entrenamiento de la CNN de tamaño reducido en CPU. Muestras: 30; CPU media: 30.12\%; RAM media: 25.86\%; p95: 26.37 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173231_ia/iostat.png}
+\caption{Entrenamiento aislado -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_173231_ia/docker.png}
+\caption{Entrenamiento aislado -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{7. Carga simultánea}
+Solicitudes HTTP, consultas y entrenamiento concurrentes. Muestras: 150; CPU media: 45.11\%; RAM media: 25.44\%; p95: 91.51 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213449_simultaneo/htop.png}
+\caption{Carga simultánea -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213449_simultaneo/vmstat.png}
+\caption{Carga simultánea -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{7. Carga simultánea (continuación)}
+Solicitudes HTTP, consultas y entrenamiento concurrentes. Muestras: 150; CPU media: 45.11\%; RAM media: 25.44\%; p95: 91.51 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213449_simultaneo/iostat.png}
+\caption{Carga simultánea -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213449_simultaneo/docker.png}
+\caption{Carga simultánea -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{8. Cuota reducida}
+Cuota de Jupyter reducida de dos CPU a una; la etiqueta no implica una mejora. Muestras: 30; CPU media: 38.2\%; RAM media: 25.78\%; p95: 101.62 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213956_optimizado/htop.png}
+\caption{Cuota reducida -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213956_optimizado/vmstat.png}
+\caption{Cuota reducida -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{8. Cuota reducida (continuación)}
+Cuota de Jupyter reducida de dos CPU a una; la etiqueta no implica una mejora. Muestras: 30; CPU media: 38.2\%; RAM media: 25.78\%; p95: 101.62 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213956_optimizado/iostat.png}
+\caption{Cuota reducida -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_213956_optimizado/docker.png}
+\caption{Cuota reducida -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\clearpage
+\subsection*{9. Recuperación}
+Cargas detenidas y servicios aún activos. Muestras: 30; CPU media: 11.33\%; RAM media: 18.09\%; p95: 78.69 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_214455_recuperacion/htop.png}
+\caption{Recuperación -- htop: Procesos y utilización de recursos.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_214455_recuperacion/vmstat.png}
+\caption{Recuperación -- vmstat: Cola de ejecución, memoria y actividad de CPU.}\end{figure}
+\clearpage
+\subsection*{9. Recuperación (continuación)}
+Cargas detenidas y servicios aún activos. Muestras: 30; CPU media: 11.33\%; RAM media: 18.09\%; p95: 78.69 ms.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_214455_recuperacion/iostat.png}
+\caption{Recuperación -- iostat: Actividad de los dispositivos de almacenamiento.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=2.55in,keepaspectratio]{capturas/20261216_214455_recuperacion/docker.png}
+\caption{Recuperación -- docker: Consumo de recursos de los contenedores y actividad SQL.}\end{figure}
+\end{document}
