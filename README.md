@@ -9,13 +9,21 @@ Universidad del Valle · Sede Tuluá · Sistemas Operativos
 
 Pulso simula una red de 1.200 estaciones ambientales. Next.js 14 (App Router, TypeScript y pg) consulta 120.000 lecturas sintéticas en PostgreSQL 16. JupyterLab entrena una CNN en CPU y pgAdmin permite observar la actividad SQL. Todo se ejecuta en una misma máquina Linux. Solo se publican puertos de loopback. Usa el navegador dentro de EndeavourOS.
 
+## Registro complementario del 18 de diciembre de 2026
+
+- [Anexo IEEE actualizado: evidencias del 18 de diciembre](entrega/Evidencias-Pulso-2026-12-18.pdf): 36 figuras de monitoreo (nueve escenarios × cuatro herramientas) y cinco figuras del cuaderno Jupyter.
+- [Capturas originales del 18 de diciembre](entrega/capturas-2026-12-18/) organizadas por escenario, con [índice de horas locales](entrega/capturas-2026-12-18/indice.csv).
+- [Fuente del nuevo anexo](entrega/generar_anexo_2026_12_18.py).
+
+El registro manual incluye reposo, HTTP, consulta, lote, bloqueo, IA, ejecución simultánea, cuota reducida y recuperación. Se documentan además la configuración, el dataset, el modelo, el error inicial y el entrenamiento posterior en JupyterLab. Las capturas proceden de Docker Desktop y WSL2; no constituyen una ejecución acreditada en EndeavourOS. Son instantáneas sucesivas, no mediciones sincronizadas. No se repitieron las pruebas ni se recalcularon los CSV con estas imágenes. El informe y las mediciones del día 16 se conservan como referencia independiente.
+
 ## Informe y evidencias del 16 de diciembre de 2026
 
 - [Informe IEEE de 5 páginas](entrega/Informe-Pulso.pdf)
 - [Anexo de evidencias en formato IEEE](entrega/Evidencias-Pulso.pdf): 36 figuras numeradas (Fig. 1–36), correspondientes a las cuatro herramientas de monitoreo para cada uno de los nueve escenarios.
 - [Ver las 36 capturas originales](entrega/capturas/) (archivos PNG organizados por escenario).
 - [Resumen de mediciones](entrega/resumen.csv) y [pruebas del navegador](entrega/pruebas.csv)
-- [Descargar el ZIP con registros, capturas originales, cuadernos ejecutados y fuentes del informe](https://github.com/mariavalentinaospina-crypto/Pulso-EndeavourOS/raw/refs/heads/main/entrega/Entrega-Pulso.zip)
+- [Descargar el ZIP con registros, ambos anexos, capturas originales, cuadernos ejecutados y fuentes del informe](https://github.com/mariavalentinaospina-crypto/Pulso-EndeavourOS/raw/refs/heads/main/entrega/Entrega-Pulso.zip)
 
 Las capturas están organizadas por escenario en el anexo y en `entrega/capturas/`: htop, vmstat, iostat y Docker stats. La carpeta de trabajo `registros/` no se versiona; el directorio de entrega sí.
 
